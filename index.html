@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121212">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Meet Silly V2 for Clutcher.io: an updated modular client with viewmodel customization, custom character models, world weather, fog, movement tools, and more.">
-  <meta property="og:title" content="Silly V2 — A new look. More ways to play.">
-  <meta property="og:description" content="Silly V2 brings a new interface, custom viewmodels, animated weather, world effects, and more to Clutcher.io.">
+  <meta name="description" content="SillyV3 v3.4.1 Final Release: frosted glass ClickGUI, animated topography, new Legit modules and smooth movement controls.">
+  <meta property="og:title" content="SillyV3 3.4.1 — Final Release">
+  <meta property="og:description" content="Discover the SillyV3 Final Release, GitHub-hosted userscripts, and the Silly Desktop preview.">
   <meta property="og:type" content="website">
-  <title>Silly V2 — Clutcher.io Client</title>
+  <title>SillyV3 — Final Release | SillyHack</title>
   <style>
     :root {
       color-scheme: dark;
@@ -208,6 +208,15 @@
       .foot-note { order: 3; width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
+
+/* SillyV3 Final website treatment */
+:root{--bg:#0b1119;--bg-deep:#070c13;--surface:#162234;--surface-raised:#213248;--line:rgba(185,214,242,.13);--line-strong:rgba(190,226,254,.24);--red:#6c9fce;--red-light:#b7dbf8;--red-dark:#4177a8;--muted:#a9bacd;--faint:#7d91a7;}
+body::before{background:radial-gradient(ellipse 55% 48% at 73% 15%,rgba(67,126,184,.19),transparent 75%),radial-gradient(ellipse 50% 42% at 20% 32%,rgba(43,97,149,.12),transparent 80%)}
+.nav-shell{background:rgba(19,32,49,.84);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.brand-icon{background:linear-gradient(135deg,#7fa6c5,#213a54);border:1px solid rgba(205,229,255,.45);font-style:normal;font-family:cursive;text-shadow:1px 2px #0e1b29;box-shadow:inset 0 1px rgba(255,255,255,.28)}
+.hero-preview::before{background:radial-gradient(ellipse,rgba(85,159,229,.18),transparent 70%)}
+.client{background:linear-gradient(145deg,rgba(44,70,96,.95),rgba(14,25,40,.95));border:1px solid rgba(188,224,252,.32);box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.12),0 0 68px rgba(90,154,215,.12)}.client::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;background:repeating-radial-gradient(ellipse 145px 100px at 78% 20%,transparent 0 18px,rgba(176,214,246,.15) 19px 19.6px,transparent 21px 30px),repeating-radial-gradient(ellipse 160px 120px at 20% 89%,transparent 0 22px,rgba(176,214,246,.13) 23px 23.6px,transparent 25px 34px)}.client>*{position:relative}.client-header,.client-footer{background:rgba(14,25,39,.85)}.client-tabs{background:rgba(10,20,32,.77);border-color:rgba(197,227,248,.13)}.client-tab[aria-selected="true"]{background:rgba(129,179,219,.16);border-color:rgba(196,225,250,.24)}.module-row{background:rgba(26,43,60,.8);border-color:rgba(197,225,248,.16)}.module-toggle{background:#4d6579}.module-toggle.on{background:#7cadd4}
+.strip{background:#101b29}.feature,.change,.download-card{background:linear-gradient(145deg,rgba(29,47,66,.9),rgba(14,27,43,.92));backdrop-filter:blur(18px)}.spotlight{background:linear-gradient(110deg,#1c3046,#101c2a);border-color:rgba(183,217,249,.18)}.cta-box{background:radial-gradient(ellipse at 95% 0%,rgba(97,160,217,.17),transparent 75%),#16253a;border-color:rgba(181,215,245,.26)}
+.download-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:42px}.download-card{border:1px solid var(--line);border-radius:17px;padding:27px 24px;display:flex;flex-direction:column;gap:14px;min-height:282px}.download-tag{font-size:10px;font-weight:800;letter-spacing:.11em;color:var(--red-light)}.download-card h3{font-size:23px;letter-spacing:-.05em;margin:0}.download-card p{color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 8px;flex:1}.download-card .btn{align-self:flex-start;font-size:12px;min-height:43px}@media(max-width:800px){.download-grid{grid-template-columns:1fr}.download-card{min-height:auto}}
   </style>
 </head>
 <body>
@@ -217,10 +226,10 @@
   <header class="topbar">
     <div class="container">
       <nav class="nav-shell" aria-label="Main navigation">
-        <a class="brand" href="#top" aria-label="Silly V2 home"><span class="brand-icon">S</span><span>Silly<span class="v2">V2</span></span></a>
+        <a class="brand" href="#top" aria-label="SillyV3 home"><span class="brand-icon">S</span><span>Silly<span class="v2">V3</span></span></a>
         <div class="nav-right">
           <a class="nav-link" href="#features">Features</a>
-          <a class="nav-link" href="#world">World</a>
+          <a class="nav-link" href="#world">World</a><a class="nav-link" href="#downloads">Downloads</a>
           <a class="nav-link" href="#whats-new">What's New</a>
           <a class="nav-cta" href="https://discord.gg/K7xzQRtJP3" target="_blank" rel="noopener noreferrer">Join Discord
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
@@ -234,19 +243,19 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-text">
-          <div class="eyebrow"><span class="status-dot"></span> Clutcher.io client · Version 2</div>
+          <div class="eyebrow"><span class="status-dot"></span> Clutcher.io client · 3.4.1 FINAL</div>
           <h1 id="hero-title">Stay a little <span class="red">Silly.</span></h1>
-          <p class="hero-copy">Silly V2 is a complete refresh of the client you know. A cleaner interface, deeper viewmodel controls, custom character models, animated weather, and an absurd amount of things to tweak.</p>
+          <p class="hero-copy">SillyV3 3.4.1 is the final V3 build: a frosted-glass interface, animated topography, smooth module controls, new Legit modules, and refined movement. All the familiarity of Silly, with a cleaner finish.</p>
           <div class="hero-ctas">
-            <a class="btn btn-red" href="https://discord.gg/K7xzQRtJP3" target="_blank" rel="noopener noreferrer">Get Silly <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-            <a class="btn btn-outline" href="#features">Explore V2 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+            <a class="btn btn-red" href="https://raw.githubusercontent.com/Goobermas/SillyHack/main/silly.js" target="_blank" rel="noopener noreferrer">Get SillyV3 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            <a class="btn btn-outline" href="#features">Explore Features <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
           </div>
-          <div class="hero-quick"><span><b>06</b> organized tabs</span><i class="dot-sep"></i><span><b>03</b> weather types</span><i class="dot-sep"></i><span>Built for <b>Clutcher.io</b></span></div>
+          <div class="hero-quick"><span><b>3.4.1</b> Final</span><i class="dot-sep"></i><span><b>06</b> categories</span><i class="dot-sep"></i><span>Built for <b>Clutcher.io</b></span></div>
         </div>
-        <div class="hero-preview" aria-label="Interactive preview of the Silly V2 module layout">
-          <span class="preview-glow" aria-hidden="true">UI Preview · V2</span>
+        <div class="hero-preview" aria-label="Interactive preview of the SillyV3 module layout">
+          <span class="preview-glow" aria-hidden="true">UI Preview · V3</span>
           <div class="client">
-            <div class="client-header"><strong>Silly<span> V2</span></strong><div class="window-actions" aria-hidden="true"><i></i><i></i><i></i></div></div>
+            <div class="client-header"><strong>Silly<span> V3</span></strong><div class="window-actions" aria-hidden="true"><i></i><i></i><i></i></div></div>
             <div class="client-inner">
               <div class="client-tabs" role="tablist" aria-label="Client preview categories">
                 <button type="button" class="client-tab" role="tab" data-panel="Legit" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>Legit</button>
@@ -268,30 +277,26 @@
                 </div>
               </div>
             </div>
-            <div class="client-footer"><span>Modular. Customizable. Silly.</span><span>Silly V2</span></div>
+            <div class="client-footer"><span>Modular. Customizable. Silly.</span><span>SillyV3</span></div>
           </div>
-          <div class="tiny-label"><span class="mini-dot"></span>New look. Same energy.</div>
+          <div class="tiny-label"><span class="mini-dot"></span>Glass interface. Final polish.</div>
         </div>
       </div>
     </section>
 
-    <div class="strip" aria-label="Silly V2 highlights"><div class="container strip-grid"><div class="strip-item"><strong>Custom Viewmodels</strong><p>FOV, XYZ positioning &amp; chams</p></div><div class="strip-item"><strong>Dynamic Weather</strong><p>Rain, snow &amp; floating particles</p></div><div class="strip-item"><strong>Custom Characters</strong><p>GLB import &amp; rig retargeting</p></div><div class="strip-item"><strong>Clean by design</strong><p>Collapsible modules &amp; keybinds</p></div></div></div>
+    <div class="strip" aria-label="SillyV3 highlights"><div class="container strip-grid"><div class="strip-item"><strong>Frosted ClickGUI</strong><p>Animated topography and blur</p></div><div class="strip-item"><strong>Legit Modules</strong><p>Aim Assist, Triggerbot and RCS</p></div><div class="strip-item"><strong>Fluid Controls</strong><p>Sliding tabs and animated cards</p></div><div class="strip-item"><strong>Final Release</strong><p>Version 3.4.1</p></div></div></div>
 
     <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
         <span class="section-kicker">A lot under the hood</span>
         <h2 id="features-title">Everything in its place.<br>Everything yours to tweak.</h2>
-        <p class="section-intro">V2 puts the important stuff where it belongs. Independent modules, saved settings, and a redesigned GUI make it easy to get exactly the look and feel you want.</p>
-        <div class="features-grid">
-          <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18M8 4v8m8 0v8M12 12v8"/></svg></div><h3>Viewmodel studio</h3><p>Fine-tune your first-person viewmodel FOV, X/Y/Z position, arm brightness up to 300%, opacity, and material tint.</p><span class="pill">Visuals</span></article>
-          <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3l4-4h6l4 4v3M9 14l-2-4M15 14l2-4"/></svg></div><h3>Custom player models</h3><p>Import your own rigged .glb character, adjust its size and position, and use experimental bone retargeting for Third Person.</p><span class="pill">Visuals · Third Person</span></article>
-          <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></div><h3>Player visuals</h3><p>Bone ESP, off-screen Arrow ESP, health, names, and weapon information in a dedicated Visuals category.</p><span class="pill">Visuals</span></article>
-          <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="m3 18 6-6 4 4 8-10M15 6h6v6"/></svg></div><h3>Movement tools</h3><p>Auto Bhop and Auto Strafe with WASD, Legit, and Rage modes, plus customizable movement speed controls.</p><span class="pill">Movement</span></article>
-          <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M6 6l12 12M18 6 6 18"/><circle cx="12" cy="12" r="5"/></svg></div><h3>Combat controls</h3><p>Silent Aim, Rage Bot targeting, Crouch Peek, Rapid Fire, Anti Aim, and Fake Lag / Freeze controls.</p><span class="pill">Legit · Rage</span></article>
-          <article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 9l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Make it yours</h3><p>Custom kill hitsounds, importable configs, module keybinds, collapsible cards, and persistent settings.</p><span class="pill">Misc · Settings</span></article>
-        </div>
-      </div>
-    </section>
+        <p class="section-intro">The final V3 ClickGUI brings a translucent interface, animated topographic contours, light and dark themes, and smoother module controls. Existing modules carry forward.</p>
+        <div class="features-grid"><article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18M8 4v8m8 0v8M12 12v8"/></svg></div><h3>Glass ClickGUI</h3><p>Frosted panels, animated topography, and synchronized background blur.</p><span class="pill">Interface</span></article>
+<article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3l4-4h6l4 4v3M9 14l-2-4M15 14l2-4"/></svg></div><h3>Appearance themes</h3><p>Light/dark mode and customizable accent color with reduced-motion support.</p><span class="pill">Settings</span></article>
+<article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></div><h3>Legit controls</h3><p>Smooth Aim Assist, Triggerbot, recoil compensation and visibility checks.</p><span class="pill">Legit</span></article>
+<article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="m3 18 6-6 4 4 8-10M15 6h6v6"/></svg></div><h3>Unified movement</h3><p>Auto Bhop and Auto Strafe with adjustable fixed horizontal speed.</p><span class="pill">Movement</span></article>
+<article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M6 6l12 12M18 6 6 18"/><circle cx="12" cy="12" r="5"/></svg></div><h3>Premium interactions</h3><p>Sliding tabs, spring toggles, animated expansion and subtle accent borders.</p><span class="pill">ClickGUI</span></article>
+<article class="feature"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 9l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Persistent settings</h3><p>Config import/export, hitsounds, customizable modules and saved preferences.</p><span class="pill">Misc</span></article></div></div></section>
 
     <section class="container" id="world" aria-labelledby="world-title">
       <div class="spotlight">
@@ -305,24 +310,31 @@
     </section>
 
     <section class="section" id="whats-new" aria-labelledby="new-title">
-      <div class="container"><span class="section-kicker">The V2 refresh</span><h2 id="new-title">Built different this time.</h2><p class="section-intro">An updated interface is only part of the story. These are some of the bigger changes across Silly V2.</p>
-        <div class="changelog"><article class="change"><span class="change-number">01 / INTERFACE</span><h3>A proper module layout</h3><p>Cleaner navigation across Legit, Rage, Visuals, Movement, Misc, and Settings. Less clutter, more control.</p></article><article class="change"><span class="change-number">02 / CUSTOMIZATION</span><h3>Go beyond ordinary skins</h3><p>Viewmodel position and FOV, a custom GLB player model importer, and advanced per-material visual settings.</p></article><article class="change"><span class="change-number">03 / WORLD</span><h3>Weather that belongs in the map</h3><p>Native-depth fog, a darker nighttime scene, and custom rain, snow, and floating particle effects.</p></article></div>
+      <div class="container"><span class="section-kicker">3.4.1 Final</span><h2 id="new-title">Built different this time.</h2><p class="section-intro">The final V3 update focuses on a complete design refresh and additional controls.</p>
+        <div class="changelog"><article class="change"><span class="change-number">01 / CLICKGUI</span><h3>Frosted-glass overhaul</h3><p>Topography, light and dark themes, background blur and custom branding.</p></article><article class="change"><span class="change-number">02 / LEGIT</span><h3>New Legit tools</h3><p>Smooth Aim Assist, Triggerbot, RCS and visibility options.</p></article><article class="change"><span class="change-number">03 / POLISH</span><h3>Final motion pass</h3><p>Sliding navigation, smooth expansion, spring toggles and subtle accent borders.</p></article></div>
       </div>
     </section>
 
-    <section class="cta-section" id="community" aria-labelledby="cta-title"><div class="container"><div class="cta-box"><div><span class="section-kicker">The Silly community</span><h2 id="cta-title">Ready to get Silly?</h2><p>Join the Discord for release information, updates, and downloads. The project keeps evolving—V2 is just getting started.</p></div><a class="btn btn-red" href="https://discord.gg/K7xzQRtJP3" target="_blank" rel="noopener noreferrer">Join the Discord <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></div></section>
+    <section class="section" id="downloads" aria-labelledby="downloads-title"><div class="container">
+<span class="section-kicker">GitHub downloads</span><h2 id="downloads-title">Pick your build.</h2>
+<p class="section-intro">Get the scripts from the SillyHack GitHub repository. The standalone Windows client is still a prototype and does not yet have a public installer.</p>
+<div class="download-grid">
+<article class="download-card"><div class="download-tag">FINAL · 3.4.1</div><h3>SillyV3</h3><p>Latest V3 userscript with the final glass ClickGUI and module updates.</p><a class="btn btn-red" href="https://raw.githubusercontent.com/Goobermas/SillyHack/main/silly.js" target="_blank" rel="noopener noreferrer">View SillyV3 script ↗</a></article>
+<article class="download-card"><div class="download-tag">OPTIONAL</div><h3>Valve Restore</h3><p>Original weapons and cosmetic restoration. Asset hosting is being migrated.</p><a class="btn btn-outline" href="https://raw.githubusercontent.com/Goobermas/SillyHack/main/valverestore.js" target="_blank" rel="noopener noreferrer">View Valve Restore ↗</a></article>
+<article class="download-card"><div class="download-tag">WINDOWS · IN DEVELOPMENT</div><h3>Silly Desktop</h3><p>Standalone launcher with a persistent game cache, login support and optional modules. Installer not released yet.</p><a class="btn btn-outline" href="https://github.com/Goobermas/SillyHack" target="_blank" rel="noopener noreferrer">Follow development ↗</a></article></div></div></section>
+<section class="cta-section" id="community" aria-labelledby="cta-title"><div class="container"><div class="cta-box"><div><span class="section-kicker">The Silly community</span><h2 id="cta-title">Ready to get Silly?</h2><p>Join the Discord for release information, updates, and downloads. SillyV3 3.4.1 is the final V3 feature release.</p></div><a class="btn btn-red" href="https://discord.gg/K7xzQRtJP3" target="_blank" rel="noopener noreferrer">Join the Discord <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></div></section>
   </main>
 
-  <footer><div class="container footer-grid"><div class="foot-brand">Silly<span> V2</span></div><div class="foot-note">Independent community project for Clutcher.io. Not affiliated with the game's developers.</div><a class="foot-link" href="https://discord.gg/K7xzQRtJP3" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></footer>
+  <footer><div class="container footer-grid"><div class="foot-brand">Silly<span> V3</span></div><div class="foot-note">Independent community project for Clutcher.io. Not affiliated with the game's developers.</div><a class="foot-link" href="https://discord.gg/K7xzQRtJP3" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></footer>
   <script>
     // Only the preview tabs are interactive; these do not affect the actual game.
     const previewData = {
-      Legit: {subtitle:'Aim assistance settings.', modules:[['Silent Aim','FOV and optional aim circle.',true]]},
+      Legit: {subtitle:'Aim assistance settings.', modules:[['Smooth Aim Assist','Smoothing, FOV and visibility.',true],['Triggerbot','Reaction time settings.',false],['RCS','Adjustable recoil control.',true]]},
       Rage: {subtitle:'Advanced aim and network controls.', modules:[['Anti Aim','Yaw, pitch, jitter and body angles.',true],['Fake Lag / Freeze','Network simulation settings.',false],['Rage Bot','Target area, resolver and Crouch Peek.',true],['Rapid Fire','Fire rate controls.',false]]},
       Visuals: {subtitle:'Customize the way your game looks.', modules:[['Viewmodel','FOV, XYZ offsets, arms and weapon chams.',true],['Player Model','Import custom .glb models with rig retargeting.',false],['World Settings','Day / Night, fog, rain, snow and particles.',true],['Bone ESP','Player skeleton and info settings.',false],['Arrow ESP','Off-screen player indicators.',false],['Third Person','Camera controls and viewing distance.',false]]},
       Movement: {subtitle:'Control movement behavior.', modules:[['Auto Bhop','Continuous bunny hopping controls.',true],['Auto Strafe','WASD, Legit and Rage strafe modes.',true]]},
       Misc: {subtitle:'Extra personal touches.', modules:[['Hitsounds','Import your own audio for confirmed kills.',false]]},
-      Settings: {subtitle:'Appearance and saved presets.', modules:[['Appearance','Accent color and compact layout.',true],['Configs','Import and export settings as .cfg.',true]]}
+      Settings: {subtitle:'Appearance and saved presets.', modules:[['Appearance','Glass themes, accent and topography.',true],['Configs','Import and export settings as .cfg.',true]]}
     };
     const tabs = [...document.querySelectorAll('.client-tab')];
     const title = document.getElementById('preview-title');
@@ -357,7 +369,7 @@
         tabs[next].focus(); showTab(tabs[next].dataset.panel);
       });
     });
-    showTab('Visuals'); // Make the initial preview match the current V2 module list.
+    showTab('Visuals'); // Make the initial preview match the current V3 module list.
     // The original background.mp4 is optional and remains untouched.
     const video = document.querySelector('.video-backdrop video');
     if (video && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
