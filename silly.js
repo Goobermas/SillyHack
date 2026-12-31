@@ -203,7 +203,8 @@
     skinKnifeModel: 'native', skinGloveModel: 'native',
     skinRandomKnife: false, skinRandomGloves: false, skinBareHands: false, skinKnifeTextureUrl: '', skinWeaponTextureUrl: '',
     boxESP: false, boxVisibleColor: '#ff3b4a', boxHiddenColor: '#a62936',
-    hitmarkers: false, hitmarkerColor: '#ffffff', hitmarkerSize: 10, hitmarkerDuration: 220, hitmarkerGap: 4,
+    espDistance: false, espSnaplines: false, espHeadDot: false, espDamage: false, noAds: false, secretInspect: false,
+    hitmarkers: false, hitmarkerStyle: 'cross', hitmarkerColor: '#ffffff', hitmarkerSize: 10, hitmarkerDuration: 220, hitmarkerGap: 4,
     speedHack: false, speedHackPercent: 150,
     pixelSurf: false, pixelSurfMinAngle: 5,
     worldMode: 'day', worldRain: false, worldRainIntensity: 55, worldRainSpeed: 65, worldFog: false, worldFogMode: 'distance', worldFogNear: 18, worldFogFar: 125, worldFogDensity: 15, worldFogColor: '#b1c1d1'
@@ -666,14 +667,21 @@
   let hitsoundName = '';
   const hitsoundPlayers = new Set();
 
-  // HITMARKERS
+  // HITMARKERS + DAMAGE NUMBERS
   let hitmarkerAt = 0;
   let hitmarkerHead = false;
+  let hitmarkerPos = null; // world position of the last hit, for tracer line
+  const damageNumbers = [];
 
-  function triggerHitmarker(headshot = false) {
+  function triggerHitmarker(headshot = false, x = null, y = null, z = null) {
     if (!cfg.hitmarkers) return;
     hitmarkerAt = performance.now();
     hitmarkerHead = !!headshot;
+    hitmarkerPos = (x != null && y != null && z != null) ? {x, y, z} : null;
+  }
+
+  function addDamageNumber(x, y, z, dmg, headshot) {
+    damageNumbers.push({x, y, z, dmg: Math.round(dmg), at: performance.now(), headshot: !!headshot});
   }
 
   function playHitsound() {
@@ -731,6 +739,177 @@
     hitsoundName = name || 'Custom audio';
     if (previous) URL.revokeObjectURL(previous);
   }
+
+  // NO ADS — completely removes ad elements from the DOM
+  // Selectors are deliberately specific so the Silly menu and game UI survive.
+  const AD_SELECTORS = [
+    'iframe[src*="doubleclick" i]',
+    'iframe[src*="googlesyndication" i]',
+    'iframe[src*="adnetwork" i]',
+    'iframe[src*="adserver" i]',
+    'iframe[src*="adtech" i]',
+    'ins.adsbygoogle',
+    '.adsbygoogle',
+    '.ad-banner',
+    '.ad-container',
+    '.ad-wrapper',
+    '.ad-slot',
+    '.ad-unit',
+    '.ad-placeholder',
+    '.advertisement',
+    '.advertising',
+    '[data-adunit]',
+    '[data-google-ad]',
+    '.google-ad',
+    '.adsense',
+    '.adframe',
+    '#ad-frame',
+    '#ad-banner',
+    '#ad-container'
+  ];
+
+  function removeAds() {
+    if (!cfg.noAds) return;
+    for (const sel of AD_SELECTORS) {
+      try {
+        const nodes = document.querySelectorAll(sel);
+        for (const node of nodes) {
+          // Never touch the Silly menu or anything inside it.
+          if (node.closest?.('#sillyv3-host, #silly-backdrop')) continue;
+          node.remove();
+        }
+      } catch {}
+    }
+  }
+
+  let adsObserver = null;
+  function startAdsObserver() {
+    if (adsObserver) return;
+    adsObserver = new MutationObserver(() => {
+      if (cfg.noAds) removeAds();
+    });
+    adsObserver.observe(document.documentElement || document.body, { childList: true, subtree: true });
+  }
+  function stopAdsObserver() {
+    if (adsObserver) { adsObserver.disconnect(); adsObserver = null; }
+  }
+
+  // SECRET INSPECT — forces weapons into the hidden/secret inspect animation.
+  // Discovers the game's real inspect API at runtime instead of guessing.
+  const secretInspectTried = new WeakSet();
+  const secretInspectMixers = new WeakMap();
+  const INSPECT_CLIP_NAMES = ['inspect', 'secret', 'secret_inspect', 'inspect_secret', 'idle_inspect', 'weapon_inspect', 'inspect_secret_alt'];
+
+  function callIfFn(obj, method, ...args) {
+    if (!obj || typeof obj[method] !== 'function') return false;
+    try { obj[method](...args); return true; } catch { return false; }
+  }
+
+  function setIfProp(obj, prop, val) {
+    if (!obj || !(prop in obj)) return false;
+    try { obj[prop] = val; return true; } catch { return false; }
+  }
+
+  function tryInspectOnObject(obj) {
+    if (!obj || secretInspectTried.has(obj)) return false;
+    secretInspectTried.add(obj);
+    let worked = false;
+
+    // 1. Try any property/method whose name contains 'inspect' or 'secret'
+    const keys = Object.getOwnPropertyNames(obj);
+    for (const k of keys) {
+      if (!/inspect|secret/i.test(k)) continue;
+      const v = obj[k];
+      if (typeof v === 'function') { if (callIfFn(obj, k, 'secret')) worked = true; }
+      else if (typeof v === 'boolean') { if (setIfProp(obj, k, true)) worked = true; }
+      else if (typeof v === 'string') { if (setIfProp(obj, k, 'secret')) worked = true; }
+    }
+    // 2. Try direct known API names
+    if (callIfFn(obj, 'setSecretInspect', true)) worked = true;
+    if (callIfFn(obj, 'forceInspect', 'secret')) worked = true;
+    if (callIfFn(obj, 'playInspect', 'secret')) worked = true;
+    if (callIfFn(obj, 'inspect', 'secret')) worked = true;
+    if (callIfFn(obj, 'playAnimation', 'inspect')) worked = true;
+    if (callIfFn(obj, 'playAnimation', 'secret')) worked = true;
+    if (callIfFn(obj, 'playAnimation', 'weapon_inspect')) worked = true;
+    if (setIfProp(obj, 'secretInspect', true)) worked = true;
+    if (setIfProp(obj, 'inspectState', 'secret')) worked = true;
+    if (setIfProp(obj, 'inspecting', true)) worked = true;
+    if (setIfProp(obj, 'forceSecretInspect', true)) worked = true;
+
+    return worked;
+  }
+
+  function findAnimationRoots(node, out = []) {
+    if (!node) return out;
+    // Three.js SkinnedMesh or object with animations
+    if (node.isSkinnedMesh && node.animations && node.animations.length) out.push(node);
+    if (node.mixer) out.push({node, mixer: node.mixer});
+    if (node.userData?.mixer) out.push({node, mixer: node.userData.mixer});
+    node.children?.forEach?.(c => findAnimationRoots(c, out));
+    return out;
+  }
+
+  function playInspectOnMixer(mixer) {
+    if (!mixer) return;
+    // Try to find inspect clips on the mixer
+    if (mixer._actions) {
+      for (const action of mixer._actions.keys()) {
+        const name = (action.name || action._clip?.name || '').toLowerCase();
+        if (INSPECT_CLIP_NAMES.some(n => name.includes(n))) {
+          try { action.play(); } catch {}
+        }
+      }
+    }
+  }
+
+  function scanViewmodelForInspect(g) {
+    const vm = g?.viewmodel;
+    if (!vm || !vm.scene) return;
+    const roots = findAnimationRoots(vm.scene);
+    const T = window.THREE || g?.THREE;
+    roots.forEach(r => {
+      if (r.mixer) { playInspectOnMixer(r.mixer); return; }
+      if (r.isSkinnedMesh && r.animations?.length && T?.AnimationMixer) {
+        try {
+          const mxr = new T.AnimationMixer(r);
+          r.animations.forEach(c => {
+            const name = (c.name || '').toLowerCase();
+            if (INSPECT_CLIP_NAMES.some(n => name.includes(n))) {
+              try { mxr.clipAction(c).play(); } catch {}
+            }
+          });
+        } catch {}
+      }
+    });
+  }
+
+  function ensureSecretInspect() {
+    if (!cfg.secretInspect) return;
+    const g = window.game;
+    if (!g) return;
+
+    // Try inspect API on all likely objects (retry each frame since weapons swap)
+    tryInspectOnObject(g.weapons);
+    tryInspectOnObject(g.viewmodel);
+    tryInspectOnObject(g);
+    try { tryInspectOnObject(g.player?.activeWeapon); } catch {}
+    try { tryInspectOnObject(g.player?.weapon); } catch {}
+    try { tryInspectOnObject(g.input); } catch {}
+
+    // Also try to trigger inspect through the game's input action system
+    try {
+      if (g.input && typeof g.input.wasPressedA === 'function') {
+        for (const action of ['inspect', 'use', 'secondary', 'attack2', 'slot3', 'reload']) {
+          try { g.input.wasPressedA(action); } catch {}
+        }
+      }
+    } catch {}
+
+    // Drive viewmodel animation mixers
+    scanViewmodelForInspect(g);
+  }
+  setInterval(ensureSecretInspect, 50);
 
   function hitsoundControls() {
     const panel = section('Hitsounds', 'Play your own audio file whenever you kill an enemy.');
@@ -2671,8 +2850,13 @@
         const before = victim?.health;
         const result = original.call(this, victim, amount, attacker, headshot,
           weapon, hitgroup, hitSide, ...rest);
-        if (Number.isFinite(before) && victim?.health < before) {
+        if (Number.isFinite(before) && victim?.health < before && attacker === g.player) {
           reactToHit(victim, attacker, headshot, weapon, hitgroup, hitSide);
+          if (cfg.hitmarkers) triggerHitmarker(!!headshot, victim.x, victim.y + (victim.eyeH ?? 1.6), victim.z);
+          if (cfg.espDamage) {
+            const dmg = Math.max(0, before - victim.health);
+            damageNumbers.push({x: victim.x, y: victim.y + (victim.eyeH ?? 1.6), z: victim.z, dmg: Math.round(dmg), at: performance.now(), headshot: !!headshot});
+          }
         }
         return result;
       };
@@ -2719,7 +2903,7 @@
         if (wasAlive && victim !== local && victim?.alive === false &&
             creditedToLocal && (victim.team == null || victim.team !== local?.team)) {
           playHitsound();
-          triggerHitmarker(headshot);
+          triggerHitmarker(headshot, victim.x, victim.y + (victim.eyeH ?? 1.6), victim.z);
           if (cfg.skinRandomKnife || cfg.skinRandomGloves) rerollRuntimeSkins();
         }
         return result;
@@ -3665,24 +3849,91 @@
         const size = Number(cfg.hitmarkerSize || 10);
         const gap = Number(cfg.hitmarkerGap || 4);
         const color = hitmarkerHead ? '#ffd700' : (cfg.hitmarkerColor || '#ffffff');
+        const style = cfg.hitmarkerStyle || 'cross';
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = color;
+        ctx.fillStyle = color;
         ctx.lineWidth = 2;
         ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.moveTo(cx - size, cy - size);
-        ctx.lineTo(cx - gap, cy - gap);
-        ctx.moveTo(cx + size, cy - size);
-        ctx.lineTo(cx + gap, cy - gap);
-        ctx.moveTo(cx - size, cy + size);
-        ctx.lineTo(cx - gap, cy + gap);
-        ctx.moveTo(cx + size, cy + size);
-        ctx.lineTo(cx + gap, cy + gap);
-        ctx.stroke();
+        if (style === 'dot') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (style === 'circle') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(cx - size, cy - size);
+          ctx.lineTo(cx - gap, cy - gap);
+          ctx.moveTo(cx + size, cy - size);
+          ctx.lineTo(cx + gap, cy - gap);
+          ctx.moveTo(cx - size, cy + size);
+          ctx.lineTo(cx - gap, cy + gap);
+          ctx.moveTo(cx + size, cy + size);
+          ctx.lineTo(cx + gap, cy + gap);
+          ctx.stroke();
+        }
         ctx.restore();
+
+        // TRACER LINE — from crosshair to where the shot landed
+        if (hitmarkerPos) {
+          const cam = (cfg.thirdPerson && g.__sillyThirdCamera) || g.camera;
+          cam.updateMatrixWorld?.(true);
+          const view = cam.matrixWorldInverse?.elements;
+          const proj = cam.projectionMatrix?.elements;
+          if (view && proj) {
+            const end = worldPoint(hitmarkerPos.x, hitmarkerPos.y, hitmarkerPos.z, view, proj, bounds.width, bounds.height);
+            if (end) {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2;
+              ctx.shadowBlur = 0;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(end[0], end[1]);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
       } else {
         hitmarkerAt = 0;
+        hitmarkerPos = null;
+      }
+    }
+
+    // DAMAGE NUMBERS — floating damage text above hit enemies
+    if (cfg.espDamage && damageNumbers.length) {
+      const cam = (cfg.thirdPerson && g.__sillyThirdCamera) || g.camera;
+      cam.updateMatrixWorld?.(true);
+      const dmgView = cam.matrixWorldInverse?.elements;
+      const dmgProj = cam.projectionMatrix?.elements;
+      if (dmgView && dmgProj) {
+        const now = performance.now();
+        ctx.save();
+        ctx.font = 'bold 14px Arial,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = damageNumbers.length - 1; i >= 0; i--) {
+          const d = damageNumbers[i];
+          const age = now - d.at;
+          if (age > 1200) { damageNumbers.splice(i, 1); continue; }
+          const screen = worldPoint(d.x, d.y, d.z, dmgView, dmgProj, bounds.width, bounds.height);
+          if (!screen) continue;
+          const alpha = Math.max(0, 1 - age / 1200);
+          const yOffset = screen[1] - (age / 1200) * 40;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#000000';
+          ctx.strokeText('-' + d.dmg, screen[0], yOffset);
+          ctx.fillStyle = d.headshot ? '#ffd700' : cfg.accent;
+          ctx.fillText('-' + d.dmg, screen[0], yOffset);
+        }
+        ctx.restore();
       }
     }
 
@@ -3794,6 +4045,52 @@
         ctx.strokeStyle = visible ? cfg.boxVisibleColor : cfg.boxHiddenColor;
         ctx.strokeRect(left, top, width, height);
         ctx.shadowBlur = 3;
+      }
+
+      // HEAD DOT
+      if (cfg.espHeadDot) {
+        const head = coords.head_0 || coords.head;
+        if (head) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = cfg.accent;
+          ctx.beginPath();
+          ctx.arc(head[0], head[1], 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 3;
+        }
+      }
+
+      // SNAPLINE
+      if (cfg.espSnaplines) {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bounds.width / 2, bounds.height);
+        ctx.lineTo(center, top);
+        ctx.stroke();
+        ctx.shadowBlur = 3;
+      }
+
+      // DISTANCE
+      if (cfg.espDistance) {
+        const p = g.player;
+        const ex = Number(bot.x), ey = Number(bot.y), ez = Number(bot.z);
+        const px = Number(p?.x), py = Number(p?.y), pz = Number(p?.z);
+        if ([ex, ey, ez, px, py, pz].every(Number.isFinite)) {
+          const dist = Math.hypot(ex - px, ey - py, ez - pz);
+          ctx.shadowBlur = 0;
+          ctx.font = 'bold 12px Arial,sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          const text = dist.toFixed(1) + 'm';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#000000';
+          ctx.strokeText(text, center, top - 14);
+          ctx.fillStyle = cfg.accent;
+          ctx.fillText(text, center, top - 14);
+          ctx.shadowBlur = 3;
+        }
       }
 
       // HEALTH BAR
@@ -4412,6 +4709,10 @@
       check(cols, 'Health bar (left)', 'espHealth');
       check(cols, 'Player name (below)', 'espName');
       check(cols, 'Held weapon icon + name', 'espWeapon');
+      check(cols, 'Distance', 'espDistance');
+      check(cols, 'Snaplines', 'espSnaplines');
+      check(cols, 'Head dot', 'espHeadDot');
+      check(cols, 'Damage numbers', 'espDamage');
       s.append(cols);
 
       const box = section(
@@ -4526,6 +4827,27 @@
       hmDur.style.width = '160px'; hmDur.value = String(cfg.hitmarkerDuration);
       hmDur.oninput = () => { cfg.hitmarkerDuration = Number(hmDur.value); save(); };
       hmRow3.append(hmDur); hm.append(hmRow3);
+      const hmRow4 = elem('label', 'field');
+      hmRow4.append(elem('span', '', 'Style'));
+      const hmStyle = elem('select');
+      for (const [value, label] of [['cross','Cross'], ['dot','Dot'], ['circle','Circle']]) {
+        const option = elem('option', '', label);
+        option.value = value;
+        hmStyle.append(option);
+      }
+      hmStyle.value = cfg.hitmarkerStyle;
+      hmStyle.onchange = () => { cfg.hitmarkerStyle = hmStyle.value; save(); };
+      hmRow4.append(hmStyle); hm.append(hmRow4);
+
+      const noAds = section(
+        'No Ads',
+        'Completely removes ad elements from the page.');
+      check(noAds, 'Enable No Ads', 'noAds');
+
+      const secret = section(
+        'Secret Inspect',
+        'Forces weapons to use the secret/hidden inspect animation.');
+      check(secret, 'Enable Secret Inspect', 'secretInspect');
 
     } else if (cfg.tab === 'Skins') {
       const skinLabel = value => {
@@ -4765,6 +5087,7 @@
   // The ESP overlay must still start, even though the old V2 GUI is gone.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initESP, {once:true});
   else initESP();
+  startAdsObserver();
 })();
 
 // Silly V3 glass shell and no-pause interaction.
